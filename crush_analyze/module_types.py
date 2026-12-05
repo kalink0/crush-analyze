@@ -45,7 +45,8 @@ class SourceInfo:
 class ModuleInfo:
     """`platform` is "ios" | "android" for a vendored LEAPP-family module,
     set from its vendored/leapp/<platform>/ subdirectory -- "generic" for a
-    platform-agnostic module (e.g. the stub).
+    platform-agnostic module (e.g. the stub), and "windows" for the
+    Corrobora module.
 
     `source` is None for the stub module (there is no upstream commit to
     pin to)."""

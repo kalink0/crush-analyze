@@ -27,6 +27,17 @@ Exit codes: `0` success, `1` the module ran but the result's `status` is
 couldn't run at all (bad args, unknown module, output path not writable —
 no JSON written).
 
+## Optional modules
+
+`corrobora_findings` (Windows) runs the correlation rules of
+[Corrobora](https://github.com/Gear-I/Corrobora), which cross-check Prefetch,
+event logs, registry hives and `$MFT` against each other, and gives one row per
+finding. It is listed only when Corrobora is installed:
+
+```sh
+pip install -e ".[corrobora]"
+```
+
 ## Development
 
 ```sh
