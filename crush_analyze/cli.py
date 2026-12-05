@@ -7,6 +7,7 @@ from pathlib import Path
 
 from . import __version__, json_safe, runner
 from .modules import UnknownModuleError, get_module, list_modules
+from .parameters import ParameterError, parse_parameters
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -20,6 +21,13 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--module", required=True, help="ID of a bundled module")
     run_parser.add_argument("--input", required=True, help="Input directory to analyze")
     run_parser.add_argument("--output", required=True, help="Output JSON file path (contract v1)")
+    run_parser.add_argument(
+        "--param",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="A module parameter (repeatable). See list-modules for each module's parameters.",
+    )
 
     return parser
 
@@ -43,6 +51,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
+    try:
+        parameters = parse_parameters(module_info.parameters, args.param)
+    except ParameterError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
     output_path = Path(args.output)
     try:
         output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -50,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: cannot create output directory: {exc}", file=sys.stderr)
         return 2
 
-    result = runner.run(module_info, input_path)
+    result = runner.run(module_info, input_path, parameters)
 
     try:
         output_path.write_text(json.dumps(result, indent=2, default=json_safe.default))

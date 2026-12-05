@@ -13,12 +13,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 
 @dataclass
 class Context:
     input_path: Path
     files_found: list[Path] = field(default_factory=list)
+    # See parameters.py: already checked against the module's
+    # declared parameters, keyed by parameter key.
+    parameters: dict[str, Any] = field(default_factory=dict)
 
     def get_files_found(self) -> list[str]:
         return [str(p) for p in self.files_found]

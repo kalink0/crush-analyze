@@ -10,12 +10,17 @@ from .contract import build_result
 from .module_types import ModuleInfo
 
 
-def run(module_info: ModuleInfo, input_path: Path) -> dict[str, Any]:
+def run(
+    module_info: ModuleInfo,
+    input_path: Path,
+    parameters: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     started_at = datetime.now(timezone.utc)
     start = time.monotonic()
 
     files_found = find_files(input_path, module_info.paths)
-    context = Context(input_path=input_path, files_found=files_found)
+    parameters = dict(parameters or {})
+    context = Context(input_path=input_path, files_found=files_found, parameters=parameters)
 
     try:
         result = module_info.run(context)
@@ -50,6 +55,7 @@ def run(module_info: ModuleInfo, input_path: Path) -> dict[str, Any]:
         # OS produced it -- str() gives backslashes on Windows, which broke
         # the Windows CI run.
         source_files=[p.relative_to(input_path).as_posix() for p in files_found],
+        parameters=parameters,
         status=status,
         warnings=warnings,
         error=error,

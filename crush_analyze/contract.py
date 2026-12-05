@@ -63,6 +63,7 @@ def build_result(
     error: dict[str, str] | None,
     columns: list[Column],
     rows: list[dict[str, Any]],
+    parameters: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     return {
         "contract_version": CONTRACT_VERSION,
@@ -80,6 +81,9 @@ def build_result(
             "duration_ms": duration_ms,
             "input_path": input_path,
             "source_files": source_files,
+            # See parameters.py: the parameter values this run
+            # used, so a result always shows what it was computed with.
+            "parameters": dict(parameters or {}),
         },
         "status": status,
         "warnings": warnings,

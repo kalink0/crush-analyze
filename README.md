@@ -19,13 +19,29 @@ contract v1, the vendoring policy, and the module-update mechanism.
 
 ```sh
 crush-analyze list-modules
-crush-analyze run --module <id> --input <dir> --output <file>.json
+crush-analyze run --module <id> --input <dir> --output <file>.json [--param KEY=VALUE ...]
 ```
 
 Exit codes: `0` success, `1` the module ran but the result's `status` is
 `"error"` (a best-effort JSON is still written), `2` the CLI itself
 couldn't run at all (bad args, unknown module, output path not writable —
 no JSON written).
+
+## Optional modules
+
+The Windows modules below use [Corrobora](https://github.com/Gear-I/Corrobora)
+and are listed only when it is installed:
+
+- `corrobora_findings` runs Corrobora's correlation rules, which cross-check
+  Prefetch, event logs, registry hives and `$MFT`, and gives one row per finding.
+- `corrobora_execution` checks whether Prefetch, EVTX (4688 / Sysmon 1) and
+  BAM/DAM corroborate each program's execution, one row per program, and
+  `corrobora_execution_evidence` lists every record behind those results. Both
+  need a correlation window: `--param window=SECONDS`.
+
+```sh
+pip install -e ".[corrobora]"
+```
 
 ## Development
 
