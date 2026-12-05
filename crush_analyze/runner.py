@@ -29,6 +29,19 @@ def run(module_info: ModuleInfo, input_path: Path) -> dict[str, Any]:
     except Exception as exc:  # noqa: BLE001 -- a module's own bug must become an error-status result, never crash the CLI
         status, warnings, columns, rows = "error", [], [], []
         error = {"message": str(exc), "detail": exc.__class__.__name__}
+    except SystemExit as exc:
+        # SystemExit is a BaseException, not an Exception: argparse or
+        # sys.exit() inside a library a module calls would otherwise end
+        # the whole CLI without writing any result. KeyboardInterrupt is
+        # still left to propagate.
+        status, warnings, columns, rows = "error", [], [], []
+        error = {
+            "message": (
+                f"The module exited (SystemExit, code {exc.code!r}) "
+                "instead of returning a result"
+            ),
+            "detail": "SystemExit",
+        }
 
     duration_ms = int((time.monotonic() - start) * 1000)
 

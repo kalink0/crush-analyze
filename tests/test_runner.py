@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from crush_analyze.modules import get_module
 from crush_analyze.runner import run
 from crush_analyze.module_types import ModuleInfo, ModuleResult
@@ -30,6 +32,36 @@ def test_run_catches_an_exception_from_the_module_as_error_status(tmp_path: Path
     assert result["status"] == "error"
     assert result["error"] == {"message": "boom", "detail": "ValueError"}
     assert result["rows"] == []
+
+
+def test_run_catches_systemexit_from_the_module_as_error_status(tmp_path: Path) -> None:
+    # e.g. argparse inside a library the module calls: SystemExit is a
+    # BaseException, so `except Exception` alone would let it end the CLI.
+    def exiting_run(context: object) -> ModuleResult:
+        raise SystemExit(2)
+
+    exiting = ModuleInfo(id="exiting", name="Exiting", module_version="1", run=exiting_run)
+
+    result = run(exiting, tmp_path)
+
+    assert result["status"] == "error"
+    assert result["error"] == {
+        "message": "The module exited (SystemExit, code 2) instead of returning a result",
+        "detail": "SystemExit",
+    }
+    assert result["rows"] == []
+
+
+def test_run_does_not_swallow_keyboardinterrupt(tmp_path: Path) -> None:
+    def interrupted_run(context: object) -> ModuleResult:
+        raise KeyboardInterrupt
+
+    interrupted = ModuleInfo(
+        id="interrupted", name="Interrupted", module_version="1", run=interrupted_run
+    )
+
+    with pytest.raises(KeyboardInterrupt):
+        run(interrupted, tmp_path)
 
 
 def test_run_real_vendored_installed_apps_module_against_a_synthetic_fixture(
